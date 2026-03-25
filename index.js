@@ -19,14 +19,24 @@ const spotifyApi = new SpotifyWebApi({
 });
 
 async function authenticate() {
+  const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN;
+
+  // Verificación de seguridad
+  if (!refreshToken) {
+    console.error(
+      "❌ ERROR: La variable SPOTIFY_REFRESH_TOKEN no está definida en Railway",
+    );
+    throw new Error("Missing SPOTIFY_REFRESH_TOKEN");
+  }
+
   try {
-    spotifyApi.setRefreshToken(process.env.SPOTIFY_REFRESH_TOKEN);
+    spotifyApi.setRefreshToken(refreshToken);
     const data = await spotifyApi.refreshAccessToken();
     const accessToken = data.body["access_token"];
     spotifyApi.setAccessToken(accessToken);
     return accessToken;
   } catch (err) {
-    console.error("❌ Error de autenticación:", err.message);
+    console.error("❌ Error de autenticación en Spotify:", err.message);
     throw err;
   }
 }
